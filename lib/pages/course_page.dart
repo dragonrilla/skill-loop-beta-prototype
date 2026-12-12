@@ -51,7 +51,7 @@ class _CoursePageState extends State<CoursePage> {
 
     if (!mounted) return;
 
-    if (result == 'deleted') {
+    if (result == 'deleted' || result == 'updated') {
       db.loadData();
       setState(() {});
     } else if (result is int && result != 2) {

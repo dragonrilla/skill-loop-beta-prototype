@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:skill_loop/data/skill_loop_database.dart';
+import 'package:skill_loop/pages/edit_course_details.dart';
 import 'package:skill_loop/util/bottom_nav_bar.dart';
+import 'package:skill_loop/util/dialog_box.dart';
 
 class EditCoursePage extends StatefulWidget {
   final int courseIndex; 
@@ -17,6 +19,9 @@ class EditCoursePage extends StatefulWidget {
 class _EditCoursePageState extends State<EditCoursePage> {
   final SkillLoopDatabase db = SkillLoopDatabase();
 
+  bool _showSavedNotif = false;
+  bool _hasEdited = false;
+
   void _deleteCourse() {
     db.loadData();
 
@@ -27,6 +32,24 @@ class _EditCoursePageState extends State<EditCoursePage> {
 
     // Return true so CoursePage knows to refresh the list
     Navigator.of(context).pop("deleted");
+  }
+
+  Future<void> _openCourseDetails() async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditCourseDetailsPage(
+          courseIndex: widget.courseIndex,
+        ),
+      ),
+    );
+
+    if (saved == true && mounted) {
+      setState(() {
+        _showSavedNotif = true;
+        _hasEdited = true;
+      });
+    }
   }
 
   // Reusable Container
@@ -46,7 +69,9 @@ class _EditCoursePageState extends State<EditCoursePage> {
       ),
 
       child: ListTile(
-        onTap: onTap ?? () {},
+        onTap: onTap ?? () =>{
+          _openCourseDetails,
+        },
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
         leading: leadingIcon != null
             ? Icon(leadingIcon, color: Colors.black87, size: 22)
@@ -81,9 +106,7 @@ class _EditCoursePageState extends State<EditCoursePage> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            if (Navigator.canPop(context)) {
-              Navigator.pop(context, false);
-            }
+            Navigator.of(context).pop(_hasEdited ? "updated" : null);
           },
         ),
 
@@ -103,6 +126,7 @@ class _EditCoursePageState extends State<EditCoursePage> {
               _buildOptionTile(
                 title: 'Course Details',
                 showTrailingArrow: true,
+                onTap: _openCourseDetails,
               ),
               _buildOptionTile(
                 title: 'Course Material #1',
@@ -121,7 +145,11 @@ class _EditCoursePageState extends State<EditCoursePage> {
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: _deleteCourse,
+                  onPressed: () => DeleteCourseDialog.show(
+                    context,
+                    onConfirmDelete: _deleteCourse
+                  ),
+
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF80426E),
                     foregroundColor: Colors.white,
@@ -140,6 +168,28 @@ class _EditCoursePageState extends State<EditCoursePage> {
                   ),
                 ),
               ),
+
+              if (_showSavedNotif) ...[
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF522D60),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+
+                  child: const Text(
+                    'Your changes have been saved',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

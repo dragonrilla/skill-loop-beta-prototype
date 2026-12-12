@@ -26,9 +26,13 @@ class SkillLoopDatabase {
 
   void loadData() {
     final saved = _mybox.get("COURSELIST");
-    if (saved is List) {
-      courseList = List.from(saved);
-    }
+    courseList = List.from(saved).map((item) {
+      final list = List<dynamic>.from(item);
+      while (list.length < 5) {
+        list.add('None');
+      }
+      return list;
+    }).toList();
   }
 
   void updateDatabase() {

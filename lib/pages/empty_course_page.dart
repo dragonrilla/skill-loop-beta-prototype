@@ -1,6 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:skill_loop/data/skill_loop_database.dart';
-import 'package:skill_loop/pages/create_course_page.dart';
 
 class EmptyCoursePage extends StatelessWidget {
   final VoidCallback onCreateCourse;
