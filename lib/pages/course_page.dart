@@ -65,7 +65,9 @@ class _CoursePageState extends State<CoursePage> {
     final courses = db.courseList.reversed.toList();    // Arrange courses by most recently created
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEDBECA),
+      backgroundColor: courses.isEmpty
+          ? const Color(0xFFFBF9FA)
+          : const Color(0xFFEDBECA),
 
       // Empty State Page + Non-Empty State Page
       body: courses.isEmpty
